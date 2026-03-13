@@ -1,0 +1,71 @@
+{
+  "name": "next-intl-utils",
+  "version": "1.0.6",
+  "description": "Next-intl utilities to split translation files properly.",
+  "author": {
+    "name": "Shynn Huy",
+    "url": "https://github.com/shynnhuy"
+  },
+  "homepage": "https://github.com/shynnhuy/next-intl-utils/blob/main/README.md",
+  "repository": "https://github.com/shynnhuy/next-intl-utils",
+  "bugs": "https://github.com/shynnhuy/next-intl-utils/issues",
+  "type": "module",
+  "files": [
+    "load/**/*",
+    "merge/**/*",
+    "plugin/**/*",
+    "write/**/*"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "next-intl",
+    "next-intl-utils",
+    "split",
+    "intl",
+    "internationalization",
+    "i18n",
+    "next.js",
+    "next"
+  ],
+  "scripts": {
+    "build-lib": "rollup -c"
+  },
+  "main": "load/index.cjs",
+  "module": "load/index.mjs",
+  "types": "load/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./load/index.mjs",
+      "require": "./load/index.cjs",
+      "types": "./load/index.d.ts"
+    },
+    "./plugin": {
+      "import": "./plugin/index.mjs",
+      "require": "./plugin/index.cjs",
+      "types": "./plugin/index.d.ts"
+    },
+    "./write": {
+      "import": "./write/index.mjs",
+      "require": "./write/index.cjs",
+      "types": "./write/index.d.ts"
+    },
+    "./merge": {
+      "import": "./merge/index.mjs",
+      "require": "./merge/index.cjs",
+      "types": "./merge/index.d.ts"
+    },
+    "./load": {
+      "import": "./load/index.mjs",
+      "require": "./load/index.cjs",
+      "types": "./load/index.d.ts"
+    }
+  },
+  "devDependencies": {
+    "@rollup/plugin-terser": "^1.0.0",
+    "@rollup/plugin-typescript": "^12.3.0",
+    "@types/node": "^25.5.0",
+    "next-intl": "^4.8.3",
+    "rollup": "^4.59.0",
+    "typescript": "^5.9.3"
+  }
+}
