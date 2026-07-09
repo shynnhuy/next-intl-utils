@@ -3,6 +3,7 @@ import { FSWatcher, watch } from "fs";
 import path from "path";
 
 import { mergeMessages } from "../merge";
+import { generateSplitLoader } from "../generate-split-loader";
 import { PluginConfig } from "next-intl/dist/types/plugin/types";
 
 let activeWatcher: FSWatcher | undefined;
@@ -26,14 +27,23 @@ const closeActiveWatcher = () => {
   isMerging = false;
 };
 
+const defaultSplitLoaderPath = (dictionariesPath: string): string =>
+  path.join(path.dirname(dictionariesPath), "generated", "split-loader.ts");
+
 export default function createNextIntlSplitPlugin({
   dictionariesPath,
   i18nPathOrConfig,
+  splitLoaderPath,
 }: {
   dictionariesPath: string;
   i18nPathOrConfig?: string | PluginConfig;
+  splitLoaderPath?: string;
 }) {
+  const resolvedSplitLoaderPath =
+    splitLoaderPath ?? defaultSplitLoaderPath(dictionariesPath);
+
   mergeMessages(dictionariesPath);
+  generateSplitLoader(dictionariesPath, resolvedSplitLoaderPath);
 
   if (process.env.NODE_ENV === "development") {
     const absolutePath = path.resolve(process.cwd(), dictionariesPath);
@@ -55,7 +65,7 @@ export default function createNextIntlSplitPlugin({
         absolutePath,
         { recursive: true },
         (_eventType, fileName) => {
-          if (typeof fileName !== "string" || !fileName.endsWith("index.json")) {
+          if (typeof fileName !== "string" || !fileName.endsWith(".json")) {
             return;
           }
 
@@ -70,6 +80,7 @@ export default function createNextIntlSplitPlugin({
 
             try {
               mergeMessages(dictionariesPath);
+              generateSplitLoader(dictionariesPath, resolvedSplitLoaderPath);
             } finally {
               isMerging = false;
             }

@@ -7,6 +7,10 @@ export default {
     plugin: "src/plugin/index.ts",
     write: "src/write/index.ts",
     merge: "src/merge/index.ts",
+    edge: "src/edge/index.ts",
+    "generate-split-loader": "src/generate-split-loader/index.ts",
+    "shared/nested-object": "src/shared/nested-object.ts",
+    "shared/scan-dictionaries": "src/shared/scan-dictionaries.ts",
   },
   output: [
     {

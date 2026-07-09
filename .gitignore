@@ -1,7 +1,10 @@
 # Folders
 node_modules/
 dist
+edge/*
+generate-split-loader/*
 load/*
 merge/*
 plugin/*
+shared/*
 write/*

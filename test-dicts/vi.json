@@ -1,0 +1,5 @@
+{
+  "common": { "title": "Chung" },
+  "home": { "title": "Trang chủ" },
+  "business": { "job": { "detail": { "title": "Chi tiết công việc" } } }
+}

@@ -2,9 +2,12 @@
 *
 
 # Include necessary folders and files
+!edge/
+!generate-split-loader/
 !load/
 !merge/
 !plugin/
+!shared/
 !write/
 !package.json
 !README.md

@@ -38,7 +38,7 @@ npm install next-intl-utils next-intl
 
 ## Folder structure
 
-The package looks for files named `index.json` under each locale directory.
+The package looks for files named `index.json` under each locale directory, or `[feature].json` directly.
 
 Example:
 
@@ -47,13 +47,11 @@ src/i18n/dictionaries/
   en/
     common/
       index.json
-    auth/
-      index.json
+    auth.json
   vi/
     common/
       index.json
-    auth/
-      index.json
+    auth.json
 ```
 
 `src/i18n/dictionaries/en/common/index.json`
@@ -65,7 +63,7 @@ src/i18n/dictionaries/
 }
 ```
 
-`src/i18n/dictionaries/en/auth/index.json`
+`src/i18n/dictionaries/en/auth.json`
 
 ```json
 {
@@ -107,8 +105,9 @@ export default withNextIntl({});
 What this does:
 
 - Merges locale files once when Next starts.
+- Generates a split-message loader file for edge/production use (see below).
 - Watches your split `index.json` files in development.
-- Regenerates merged locale files when translations change.
+- Regenerates merged locale files and the split-message loader when translations change.
 
 ### 2. Load messages in your `next-intl` request config
 
@@ -127,6 +126,37 @@ export default getRequestConfig(async ({locale}) => ({
 ```
 
 `enableTypeCheck` is optional. When enabled, the package refreshes merged locale files during load so `next-intl` can keep type information aligned with your split dictionaries.
+
+## Edge/production usage (Cloudflare Workers, OpenNext, edge runtimes)
+
+`loadI18nTranslations` uses Node `fs`, which is unavailable on edge/serverless runtimes. A common workaround is importing the generated merged locale JSON directly (`await import(\`./dictionaries/${locale}.json\`)`), but that pulls in every locale through a single dynamic import, and combined with `next-intl-utils`'s own `fs` usage, it causes both the merged JSON *and* the split source JSON to end up in the Worker bundle — wasting compressed size and risking Cloudflare's 3 MiB Free plan limit.
+
+The plugin (see step 1 above) generates a split-message loader file at `splitLoaderPath` (default: a `generated/` folder next to `dictionariesPath`, e.g. `./src/i18n/dictionaries` → `./src/i18n/generated/split-loader.ts`). This file contains one literal `import()` per namespace JSON file, so bundlers (webpack, Turbopack, esbuild) resolve and code-split each file individually — no `fs`, no runtime-templated paths, and no merged JSON in the graph.
+
+```ts
+createNextIntlSplitPlugin({
+  dictionariesPath: "./src/i18n/dictionaries",
+  i18nPathOrConfig: "./src/i18n/request.ts",
+  splitLoaderPath: "./src/i18n/generated/split-loader.ts" // optional, this is the default
+});
+```
+
+Use the generated file's `loadSplitMessages` in `getRequestConfig`:
+
+```ts
+import {getRequestConfig} from "next-intl/server";
+import {loadSplitMessages} from "@/i18n/generated/split-loader";
+
+export default getRequestConfig(async ({requestLocale}) => {
+  const locale = await requestLocale; // your existing locale resolution logic
+  return {
+    locale,
+    messages: await loadSplitMessages(locale)
+  };
+});
+```
+
+Note: the generated file imports `next-intl-utils/edge` (not `next-intl-utils`), and its `import("...json")` calls require `resolveJsonModule: true` in your `tsconfig.json` — already the default in most Next.js starter configs. Treat the generated file like the merged `en.json`/`vi.json`: don't hand-edit it, and only commit it if your workflow needs it in CI.
 
 ## API
 
@@ -160,9 +190,9 @@ const messages = loadMessages("./src/i18n/dictionaries");
 
 ### `next-intl-utils/plugin`
 
-#### `createNextIntlSplitPlugin({dictionariesPath, i18nPathOrConfig})`
+#### `createNextIntlSplitPlugin({dictionariesPath, i18nPathOrConfig, splitLoaderPath?})`
 
-Creates a `next-intl` plugin wrapper with automatic merging and file watching.
+Creates a `next-intl` plugin wrapper with automatic merging, split-loader generation, and file watching.
 
 ```ts
 import createNextIntlSplitPlugin from "next-intl-utils/plugin";
@@ -172,6 +202,39 @@ Arguments:
 
 - `dictionariesPath`: relative path to the split dictionaries folder.
 - `i18nPathOrConfig`: same argument you would pass to `next-intl/plugin`.
+- `splitLoaderPath`: optional path for the generated edge/production loader file. Defaults to a `generated/` folder next to `dictionariesPath`, e.g. `./src/i18n/dictionaries` → `./src/i18n/generated/split-loader.ts`.
+
+### `next-intl-utils/edge`
+
+#### `createSplitMessagesLoader(loaders)`
+
+Fs-free factory used by the generated split-loader file. You normally don't call this directly — the plugin-generated file already wires it up (see [Edge/production usage](#edgeproduction-usage-cloudflare-workers-opennext-edge-runtimes)).
+
+```ts
+import {createSplitMessagesLoader} from "next-intl-utils/edge";
+
+const loadSplitMessages = createSplitMessagesLoader({
+  en: {
+    common: () => import("./dictionaries/en/common/index.json")
+  }
+});
+
+const messages = await loadSplitMessages("en");
+```
+
+`loaders` is `{ [locale]: { [namespacePath]: () => import(...) } }`, where `namespacePath` is a `/`-joined key (e.g. `"business/job/detail"` becomes `messages.business.job.detail`). Calling the returned function with a locale that has no entry in `loaders` throws an `Error` listing the locales that are available.
+
+### `next-intl-utils/generate-split-loader`
+
+#### `generateSplitLoader(dictionariesPath, outputPath)`
+
+Manually (re)generates the split-loader file without going through the Next.js plugin — useful for CI scripts or non-Next.js build pipelines.
+
+```ts
+import {generateSplitLoader} from "next-intl-utils/generate-split-loader";
+
+generateSplitLoader("./src/i18n/dictionaries", "./src/i18n/generated/split-loader.ts");
+```
 
 ### `next-intl-utils/merge`
 

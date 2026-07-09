@@ -1,6 +1,6 @@
 {
   "name": "next-intl-utils",
-  "version": "1.0.6",
+  "version": "2.1.0",
   "description": "Next-intl utilities to split translation files properly.",
   "author": {
     "name": "Shynn Huy",
@@ -11,9 +11,12 @@
   "bugs": "https://github.com/shynnhuy/next-intl-utils/issues",
   "type": "module",
   "files": [
+    "edge/**/*",
+    "generate-split-loader/**/*",
     "load/**/*",
     "merge/**/*",
     "plugin/**/*",
+    "shared/**/*",
     "write/**/*"
   ],
   "license": "MIT",
@@ -28,44 +31,57 @@
     "next"
   ],
   "scripts": {
-    "build-lib": "rollup -c"
+    "build-lib": "rollup -c",
+    "test": "vitest run"
   },
   "main": "load/index.cjs",
   "module": "load/index.mjs",
   "types": "load/index.d.ts",
   "exports": {
     ".": {
+      "types": "./load/index.d.ts",
       "import": "./load/index.mjs",
-      "require": "./load/index.cjs",
-      "types": "./load/index.d.ts"
+      "require": "./load/index.cjs"
+    },
+    "./edge": {
+      "types": "./edge/index.d.ts",
+      "import": "./edge/index.mjs",
+      "require": "./edge/index.cjs"
+    },
+    "./generate-split-loader": {
+      "types": "./generate-split-loader/index.d.ts",
+      "import": "./generate-split-loader/index.mjs",
+      "require": "./generate-split-loader/index.cjs"
     },
     "./plugin": {
+      "types": "./plugin/index.d.ts",
       "import": "./plugin/index.mjs",
-      "require": "./plugin/index.cjs",
-      "types": "./plugin/index.d.ts"
+      "require": "./plugin/index.cjs"
     },
     "./write": {
+      "types": "./write/index.d.ts",
       "import": "./write/index.mjs",
-      "require": "./write/index.cjs",
-      "types": "./write/index.d.ts"
+      "require": "./write/index.cjs"
     },
     "./merge": {
+      "types": "./merge/index.d.ts",
       "import": "./merge/index.mjs",
-      "require": "./merge/index.cjs",
-      "types": "./merge/index.d.ts"
+      "require": "./merge/index.cjs"
     },
     "./load": {
+      "types": "./load/index.d.ts",
       "import": "./load/index.mjs",
-      "require": "./load/index.cjs",
-      "types": "./load/index.d.ts"
+      "require": "./load/index.cjs"
     }
   },
   "devDependencies": {
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.3.0",
-    "@types/node": "^25.5.0",
+    "@types/node": "^26.1.1",
+    "esbuild": "^0.28.1",
     "next-intl": "^4.8.3",
     "rollup": "^4.59.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
   }
 }

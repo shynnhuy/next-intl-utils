@@ -1,0 +1,5 @@
+{
+  "common": { "title": "Common" },
+  "home": { "title": "Home" },
+  "business": { "job": { "detail": { "title": "Job Detail" } } }
+}
